@@ -1,0 +1,62 @@
+name: gate
+
+# The release gate in GATE.md, on every pull request (Fred, Dec 11) and by
+# hand. Main only gets what has passed here.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit tests (peso format, totals, name, black and white)
+        run: npm test
+      - run: npm run budget
+      - run: npx playwright install --with-deps chromium webkit
+      - run: sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Browsers at 360x640, 390x844, 430x932 (Chromium and WebKit)
+        run: npx playwright test -c playwright.gate.config.mjs
+        continue-on-error: true
+      - name: Measure the printed envelopes
+        run: node scripts/gate-pdf.mjs test-results/gate/envelopes-A4.pdf test-results/gate/envelopes-Letter.pdf > test-results/gate/pdf.jsonl
+        continue-on-error: true
+      - name: Pictures of the printed page, in grey and in colour
+        run: |
+          pdftoppm -r 60 -gray -png -f 1 -l 1 test-results/gate/envelopes-A4-with-amounts.pdf test-results/gate/bw
+          pdftoppm -r 60 -png -f 1 -l 1 test-results/gate/envelopes-Letter.pdf test-results/gate/color
+        continue-on-error: true
+      - name: Lighthouse, mobile, three runs
+        run: |
+          node scripts/serve.mjs &
+          sleep 1
+          for i in 1 2 3; do
+            npx --yes lighthouse@13.8.0 http://127.0.0.1:8788/ --quiet --output=json \
+              --output-path=test-results/gate/lighthouse-$i.json \
+              --only-categories=performance,accessibility,best-practices \
+              --chrome-flags="--headless=new --no-sandbox"
+          done
+        continue-on-error: true
+      - name: Gate result
+        run: |
+          node scripts/gate-report.mjs test-results/gate/bw-1.png test-results/gate/color-1.png \
+            test-results/gate/webkit-360x640-35-inaanak.png test-results/gate/chromium-360x640-0-inaanak.png
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gate-evidence
+          path: test-results/gate/
+          retention-days: 90

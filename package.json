@@ -9,6 +9,7 @@
     "test": "node --test test/*.test.mjs",
     "budget": "node scripts/budget.mjs",
     "e2e": "playwright test -c playwright.config.mjs",
+    "gate": "playwright test -c playwright.gate.config.mjs; node scripts/gate-pdf.mjs test-results/gate/envelopes-A4.pdf test-results/gate/envelopes-Letter.pdf > test-results/gate/pdf.jsonl; node scripts/gate-report.mjs",
     "serve": "node scripts/serve.mjs",
     "deploy": "npm test && npm run budget && wrangler deploy"
   },

@@ -37,11 +37,13 @@ const SCALE = "Print at 100% scale. This bar should measure 50 mm:";
 
 const INK = "#1e2a44";
 const MUTED = "#56627a";
-const LINE = "#7d8a78";
+const LINE = "#6f7c6b";
 const FRONT = "#f6f9f3";
 const BACK = "#eef3ea";
 const FLAP_FILL = "#e2eadf";
 const BILLS = ["#e2832f", "#c63f3a", "#7d5ba6", "#2f7d4d", "#e0b12e", "#2f6dad"];
+// For the black-and-white check in the tests.
+export const COLORS = { INK, MUTED, LINE, FRONT, BACK, FLAP_FILL, PAPER: "#ffffff" };
 const FONT = '"Atkinson Hyperlegible Next", system-ui, sans-serif';
 
 function el(name, attrs = {}, text) {
