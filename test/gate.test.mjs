@@ -64,3 +64,26 @@ test("envelope text and lines stay legible in black and white", () => {
     for (const [a, b] of lines) assert.ok(ratio(f, a, b) >= 3, `line ${a} on ${b}: ${ratio(f, a, b).toFixed(2)}`);
   }
 });
+
+// PNG width, height and colour type from the IHDR chunk.
+const pngInfo = (path) => {
+  const b = readFileSync(path);
+  assert.equal(b.toString("latin1", 1, 4), "PNG", `${path} is not a PNG`);
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), colourType: b[25] };
+};
+
+test("home-screen icons exist at the sizes the manifest and head say", () => {
+  const manifest = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8"));
+  assert.equal(manifest.short_name, "Pamasko");
+  assert.ok(manifest.icons.some((i) => i.purpose === "maskable"), "has a maskable icon");
+  for (const icon of manifest.icons) {
+    const { w, h } = pngInfo("public" + icon.src);
+    assert.equal(`${w}x${h}`, icon.sizes, icon.src);
+  }
+  const html = readFileSync("public/index.html", "utf8");
+  assert.match(html, /<link rel="manifest" href="manifest.webmanifest">/);
+  assert.match(html, /<link rel="apple-touch-icon" href="icons\/apple-touch-icon.png">/);
+  // iOS fills transparent corners with black, so the touch icon has no alpha channel
+  const touch = pngInfo("public/icons/apple-touch-icon.png");
+  assert.deepEqual([touch.w, touch.h, touch.colourType], [180, 180, 2]);
+});

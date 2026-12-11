@@ -42,6 +42,10 @@ From then on, every push to `main` deploys. Other branches get preview URLs.
 
 To deploy by hand instead: `npx wrangler login`, then `npm run deploy`.
 
+## Home-screen icon
+
+The icon is an open aguinaldo envelope with fresh bills and a gold parol seal, drawn by `scripts/make-icons.py` (needs Pillow). Run `python3 scripts/make-icons.py` to redraw the PNGs in `public/icons/`; `public/manifest.webmanifest` and the head of `index.html` point at them.
+
 ## Launch gate
 
 Every pull request runs Fred's launch gate on GitHub (Lighthouse, Chromium and WebKit at three phone sizes, printed-envelope measurements). Results and evidence: [GATE.md](GATE.md). Nothing merges to main on a fail.
