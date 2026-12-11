@@ -23,7 +23,7 @@ Cut: "Ho ho ho! Time to be the best ninong ever!"
 2. **Inaanak.** Add each one: a name (stays on the device), an age group and how close you are. Any amount can be fixed by hand; fixed amounts are taken out first and the rest is split.
 3. **The split.** Every envelope gets at least the smallest bill. The rest is split by weight and rounded to the smallest bill size you chose. Leftover pesos that cannot make a bill stay with you.
 4. **Bank list.** How many of each bill to ask for, including the reserve, with the total and the bill count. Bills you do not want (₱20 and ₱200 are off by default) can be switched off.
-5. **Envelopes.** Print one cut-and-fold envelope per page (90 x 180 mm, takes bills flat) with "For Yosef / From Ninong Fred" on the front and cut and fold lines drawn in. Spares print with a blank name line. The amount is off by default.
+5. **Envelopes.** Print one cut-and-fold envelope per page (90 x 190 mm; Philippine bills are all 160 x 66 mm and go in flat, with room to spare even at 90% print scale) with "For Yosef / From Ninong Fred" on the front and cut and fold lines drawn in. Spares print with a blank name line. The amount is off by default.
 6. **Share.** A 1080 by 1350 card with the number of inaanak, fresh bills and envelopes. No names, no amounts.
 
 A Ninong or Ninang toggle changes the title and the envelopes.

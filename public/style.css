@@ -499,7 +499,7 @@ body:has(.peek:not([hidden])) .slip { padding-bottom: 6rem; }
 .labels { display: none; }
 
 @media print {
-  /* The page is 194 x 250 mm, which fits A4 and Letter inside these margins. */
+  /* The page is 194 x 258 mm, which fits A4 and Letter inside these margins. */
   @page { margin: 6mm; }
   body { background: #fff; }
   body:has(.labels:not(:empty)) .slip, .peek, .teller { display: none; }

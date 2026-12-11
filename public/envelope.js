@@ -17,15 +17,20 @@
 // comes down over the front, which turns it 180 degrees, so anything drawn
 // on it is drawn upside down here.
 //
-// Philippine bills are all 160 x 66 mm. A 90 x 180 mm envelope takes them
-// flat, standing up, with room for the glue tabs.
+// Philippine bills, paper and polymer, are all 160 x 66 mm. A 90 x 190 mm
+// envelope takes them flat, standing up. After the glue tabs, the inside is
+// 78 x 180 mm, so a bill still fits if the page prints at 90% by mistake.
 
 const NS = "http://www.w3.org/2000/svg";
 
 export const W = 90; // finished width
-export const H = 180; // finished height
+export const H = 190; // finished height
 const FLAP = 40;
-const TAB = 12;
+const TAB = 12; // side glue tab
+const BTAB = 10; // bottom glue tab
+
+// Usable inside, after the glued tabs.
+export const INNER = { w: W - TAB, h: H - BTAB };
 const HEAD = 16; // instructions above the envelope
 const PAD = 1;
 const SCALE = "Print at 100% scale. This bar should measure 50 mm:";
@@ -109,7 +114,7 @@ export function envelopeSVG({ to, from, amount, mode, year, id, head = true }) {
   const yB = top + H; // bottom edge
   const vbTop = head ? 0 : top - FLAP;
   const vbW = x2 + TAB + 2 * PAD;
-  const vbH = yB + TAB - vbTop + 2 * PAD;
+  const vbH = yB + BTAB - vbTop + 2 * PAD;
 
   const svg = el("svg", {
     xmlns: NS,
@@ -130,7 +135,7 @@ export function envelopeSVG({ to, from, amount, mode, year, id, head = true }) {
   // Flap: a soft tongue on the back's top edge.
   const flapPath = `M ${x1} ${top} L ${x1} ${top - 24} Q ${x1} ${top - FLAP} ${x1 + 16} ${top - FLAP} L ${x2 - 16} ${top - FLAP} Q ${x2} ${top - FLAP} ${x2} ${top - 24} L ${x2} ${top} Z`;
   const sideTab = `${x2},${top + 6} ${x2 + TAB},${top + 14} ${x2 + TAB},${yB - 14} ${x2},${yB - 6}`;
-  const bottomTab = `${x1 + 6},${yB} ${x1 + 14},${yB + TAB} ${x2 - 14},${yB + TAB} ${x2 - 6},${yB}`;
+  const bottomTab = `${x1 + 6},${yB} ${x1 + 14},${yB + BTAB} ${x2 - 14},${yB + BTAB} ${x2 - 6},${yB}`;
 
   // ---- Fills, with a millimetre of bleed past the cut lines.
   svg.append(
@@ -157,8 +162,8 @@ export function envelopeSVG({ to, from, amount, mode, year, id, head = true }) {
   svg.append(txt(x1 - m, top + 13, String(year), { size: 4.2, fill: MUTED, anchor: "end" }));
   svg.append(el("line", { x1: x0 + m, y1: top + 17, x2: x1 - m, y2: top + 17, stroke: INK, "stroke-width": 0.3 }));
 
-  svg.append(txt(x0 + m, top + 62, "For", { size: 6, fill: MUTED }));
-  let y = top + 62;
+  svg.append(txt(x0 + m, top + 66, "For", { size: 6, fill: MUTED }));
+  let y = top + 66;
   if (to) {
     const { lines, size } = nameLines(to);
     for (const line of lines) {
@@ -199,7 +204,7 @@ export function envelopeSVG({ to, from, amount, mode, year, id, head = true }) {
 
   // ---- Tab labels
   svg.append(txt(x2 + TAB / 2 + 1.2, top + H / 2, "glue", { size: 3.2, fill: MUTED, anchor: "middle", rotate: 90 }));
-  svg.append(txt(x1 + W / 2, yB + 8, "glue", { size: 3.2, fill: MUTED, anchor: "middle" }));
+  svg.append(txt(x1 + W / 2, yB + 7, "glue", { size: 3.2, fill: MUTED, anchor: "middle" }));
 
   // ---- Fold lines (dashed), then the cut line (solid) on top.
   const fold = { stroke: LINE, "stroke-width": 0.3, "stroke-dasharray": "2 1.4", fill: "none" };
@@ -213,7 +218,7 @@ export function envelopeSVG({ to, from, amount, mode, year, id, head = true }) {
   const cut =
     `M ${x0} ${top} L ${x1} ${top} ${flapCut} ` +
     `L ${x2} ${top + 6} L ${x2 + TAB} ${top + 14} L ${x2 + TAB} ${yB - 14} L ${x2} ${yB - 6} L ${x2} ${yB} ` +
-    `L ${x2 - 6} ${yB} L ${x2 - 14} ${yB + TAB} L ${x1 + 14} ${yB + TAB} L ${x1 + 6} ${yB} L ${x0} ${yB} Z`;
+    `L ${x2 - 6} ${yB} L ${x2 - 14} ${yB + BTAB} L ${x1 + 14} ${yB + BTAB} L ${x1 + 6} ${yB} L ${x0} ${yB} Z`;
   svg.append(el("path", { d: cut, fill: "none", stroke: INK, "stroke-width": 0.35, "stroke-linejoin": "round" }));
 
   // ---- Instructions and a scale check
