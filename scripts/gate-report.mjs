@@ -60,4 +60,5 @@ for (const f of process.argv.slice(2)) {
   console.log(readFileSync(f).toString("base64"));
   console.log(`=====END ${f}=====`);
 }
-process.exit(failed ? 1 : 0);
+// exitCode, not exit(): exit() can cut off the pictures still being written.
+process.exitCode = failed ? 1 : 0;

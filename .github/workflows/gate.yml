@@ -1,10 +1,9 @@
 name: gate
 
-# The release gate in GATE.md. Runs on the gate branch and by hand; main only
-# gets what has passed here.
+# The release gate in GATE.md, on every pull request (Fred, Dec 11) and by
+# hand. Main only gets what has passed here.
 on:
-  push:
-    branches: [gate]
+  pull_request:
   workflow_dispatch:
 
 permissions:

@@ -119,7 +119,7 @@ test("layout holds with 0, 1 and 35 inaanak, no sideways scroll", async ({ page 
     await page.evaluate(() => window.scrollTo(0, 0));
     const l = await layout(page);
     results[n] = l;
-    await page.screenshot({ path: shot(n), fullPage: true });
+    await page.screenshot({ path: shot(n), fullPage: true, scale: "css" });
   }
   const pass = Object.values(results).every((l) => l.overflow <= 0 && !l.outside.length && !l.overlaps.length);
   record(info, "layout-0-1-35", pass, results);
