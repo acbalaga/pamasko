@@ -2,13 +2,13 @@
 
 Fred's base gate and Pamasko gate (Dec 11, 2026). It runs on every pull request in `.github/workflows/gate.yml`, on GitHub's browsers, and nothing goes to main unless it passes. Evidence for each line is the run linked below. Its `gate-evidence` artifact holds the screenshots, the three Lighthouse reports and the printed PDFs, kept 90 days. `npm run gate` runs the same checks on a machine with Playwright browsers.
 
-Run: https://github.com/acbalaga/pamasko/actions/runs/48748628257 (pull request 1, commit c052973).
+Run: https://github.com/acbalaga/pamasko/actions/runs/48755097603 (pull request 1, commit 97be8cb, with the home-screen icons in; first full pass was run 48748628257).
 
 ## Base gate
 
 | Line | Result | Evidence | Date |
 | --- | --- | --- | --- |
-| Lighthouse mobile: Performance at least 90 | Pass, 100 | Lighthouse 13.8.0, mobile preset, median of 3 runs (100, 100, 100). Reports `lighthouse-1.json` to `-3.json` | 2026-12-11 |
+| Lighthouse mobile: Performance at least 90 | Pass, 100 | Lighthouse 13.8.0, mobile preset, median of 3 runs (98, 100, 100). Reports `lighthouse-1.json` to `-3.json` | 2026-12-11 |
 | Lighthouse mobile: Accessibility at least 90 | Pass, 100 | Same reports. No accessibility audit fails | 2026-12-11 |
 | LCP under 2.5 s on simulated slow 4G | Pass, 0.76 s | Same reports: simulated throttling, 150 ms RTT, 1.6 Mbps, 4x CPU slowdown (Lighthouse's slow 4G profile). Served without compression, so the live site, which Cloudflare compresses, should be the same or faster | 2026-12-11 |
 | 0 console errors or warnings through one full use loop | Pass, 0 | `gate.spec.mjs` "one full use loop": budget, 4 inaanak, a fixed amount, Ninang, reserve slider, bill toggles, teller view, copy bank list, name and amount on envelopes, print, copy text, share card, remove and undo, reload, clear everything. Errors and warnings both counted, on all 6 engine and size runs. Lighthouse's console audit also clean | 2026-12-11 |
