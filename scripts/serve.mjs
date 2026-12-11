@@ -11,7 +11,12 @@ const headerText = await readFile(join(root, "_headers"), "utf8");
 const csp = headerText.match(/Content-Security-Policy: (.+)/)[1];
 
 createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  let path;
+  try {
+    path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  } catch {
+    return void res.writeHead(400).end();
+  }
   const rel = normalize(path === "/" ? "/index.html" : path).replace(/^(\.\.[/\\])+/, "");
   if (rel.startsWith("/_")) return void res.writeHead(404).end();
   try {
@@ -21,4 +26,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404, { "Content-Type": "text/html" }).end(await readFile(join(root, "404.html")));
   }
-}).listen(port, () => console.log(`http://localhost:${port}`));
+}).listen(port, "127.0.0.1", () => console.log(`http://127.0.0.1:${port}`));

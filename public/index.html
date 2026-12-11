@@ -19,7 +19,8 @@
   <header class="masthead">
     <h1 class="title"><span id="role-word">Ninong</span> Mode</h1>
     <p class="lede">Split your aguinaldo budget across your inaanak, then get the exact list of fresh bills to ask the bank for.</p>
-    <fieldset class="role" aria-label="You are the">
+    <fieldset class="role">
+      <legend class="sr-only">You are the</legend>
       <label><input type="radio" name="role" value="ninong" checked> Ninong</label>
       <label><input type="radio" name="role" value="ninang"> Ninang</label>
     </fieldset>
@@ -33,6 +34,7 @@
       <span class="peso-input"><span aria-hidden="true">₱</span><input id="budget" inputmode="numeric" autocomplete="off" placeholder="10,000" aria-describedby="budget-hint"></span>
     </label>
     <p class="hint" id="budget-hint">Everything you plan to give, reserve included.</p>
+    <p class="hint warn" id="budget-short" hidden></p>
 
     <label class="field">
       <span class="field-label">Reserve for surprise inaanak: <output id="buffer-out">10% (₱0)</output></span>
@@ -43,10 +45,16 @@
 
   <section class="part" aria-labelledby="h-kids">
     <h2 id="h-kids"><span class="part-no">2</span> Inaanak</h2>
-    <p class="hint">Leave an amount blank and Ninong Mode splits it by age and how close you are. Type one in to fix it.</p>
+    <p class="hint">Leave an amount blank and the planner splits it by age and how close you are. Type one in to fix it.</p>
+    <details class="how">
+      <summary>How the split works</summary>
+      <p class="hint">Teens get the biggest share, then grade schoolers, kids, babies, and inaanak who already work. Close inaanak get one and a half regular shares; once-a-year ones get a bit over half. Everyone gets at least one bill.</p>
+    </details>
     <ol id="kids" class="kids"></ol>
     <p id="kids-empty" class="empty">No inaanak yet. Start with the ones you know about.</p>
+    <p id="undo" class="undo" role="status"></p>
     <button type="button" id="add-kid" class="btn">Add inaanak</button>
+    <p id="kids-max" class="hint" hidden>60 inaanak is as far as this planner goes.</p>
   </section>
 
   <section class="part" aria-labelledby="h-bank">
@@ -57,6 +65,11 @@
       <ul id="stacks" class="stacks"></ul>
       <p class="bank-total" id="bank-total"></p>
       <p class="hint" id="leftover"></p>
+      <div class="row">
+        <button type="button" id="teller" class="btn primary">Show the teller</button>
+        <button type="button" id="copy-bank" class="btn">Copy bank list</button>
+      </div>
+      <p id="bank-msg" class="hint" role="status"></p>
       <p class="hint">Fresh bills get scarce close to Christmas, so ask early.</p>
     </div>
     <details class="settings">
@@ -72,10 +85,10 @@
     <ul id="envelopes" class="envelopes"></ul>
     <label class="field">
       <span class="field-label">Your name on the labels</span>
-      <input id="from" autocomplete="nickname" maxlength="40" placeholder="Fred">
+      <input id="from" autocomplete="nickname" maxlength="40" placeholder="Your name">
     </label>
     <label class="check"><input type="checkbox" id="show-amt"> Show the amount on the labels</label>
-    <p class="hint">Off by default. Some things are better left inside the envelope.</p>
+    <p class="hint">Off by default, so nobody compares envelopes at the reunion.</p>
     <button type="button" id="print" class="btn">Print envelope labels</button>
   </section>
 
@@ -84,18 +97,29 @@
     <p class="hint">The card shows counts only. No names, no amounts.</p>
     <canvas id="card" class="card-preview" width="1080" height="1350" role="img" aria-label="Share card preview"></canvas>
     <div class="row">
-      <button type="button" id="share" class="btn primary">Share card</button>
+      <button type="button" id="share" class="btn">Share card</button>
       <button type="button" id="copy" class="btn">Copy text</button>
     </div>
     <p id="share-msg" class="hint" role="status"></p>
   </section>
 
   <footer class="foot">
-    <p>Names and amounts stay on this phone. Nothing is sent anywhere.</p>
+    <p id="privacy">Names and amounts stay in this browser. Nothing is sent anywhere.</p>
     <p><button type="button" id="clear" class="link-btn">Clear everything</button></p>
     <p>Built by Fred with Claude. More at <a href="https://acbalaga.dev">acbalaga.dev</a>.</p>
   </footer>
 </main>
+
+<div id="peek" class="peek" hidden>
+  <button type="button" id="peek-btn" class="peek-btn"></button>
+</div>
+
+<dialog id="teller-view" class="teller" aria-labelledby="teller-title">
+  <p class="teller-hi" id="teller-title">Fresh bills, please</p>
+  <ul id="teller-list" class="teller-list"></ul>
+  <p id="teller-total" class="teller-total"></p>
+  <button type="button" id="teller-done" class="btn">Done</button>
+</dialog>
 
 <section id="labels" class="labels" aria-hidden="true"></section>
 
@@ -107,7 +131,7 @@
       <option value="kid">Kid (3 to 7)</option>
       <option value="gradeschool" selected>Grade school (8 to 12)</option>
       <option value="teen">Teen (13 to 17)</option>
-      <option value="adult">College or working</option>
+      <option value="adult">College or working (18+)</option>
     </select>
     <select class="k-tier" aria-label="How close">
       <option value="close">Close</option>
@@ -115,7 +139,7 @@
       <option value="rare">Once a year, if that</option>
     </select>
     <span class="peso-input k-amt-wrap"><span aria-hidden="true">₱</span><input class="k-amt" inputmode="numeric" autocomplete="off" aria-label="Amount"></span>
-    <button type="button" class="k-del" aria-label="Remove">×</button>
+    <button type="button" class="k-del" aria-label="Remove"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </li>
 </template>
 </body>

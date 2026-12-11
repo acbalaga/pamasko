@@ -99,3 +99,31 @@ test("the share card has no names or amounts in its text", async ({ page, contex
   expect(copied ?? "").not.toMatch(/Yosef|Yesha|Bea|Paolo|₱/);
   await page.locator("#card").screenshot({ path: shots("card", info) });
 });
+
+test("the teller view lists only bills, big", async ({ page }, info) => {
+  await fillPlan(page);
+  await page.getByRole("button", { name: "Show the teller" }).click();
+  const view = page.getByRole("dialog");
+  await expect(view).toBeVisible();
+  await expect(view).not.toContainText(/Yosef|Yesha|Bea|Paolo/);
+  await expect(view.locator(".teller-total")).toContainText("₱15,000 in all");
+  await page.screenshot({ path: shots("teller", info) });
+  await page.keyboard.press("Escape");
+  await expect(view).toBeHidden();
+});
+
+test("a removed inaanak can be brought back", async ({ page }) => {
+  await fillPlan(page);
+  await page.getByRole("button", { name: "Remove Bea" }).click();
+  await expect(page.locator(".kid")).toHaveCount(3);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator(".kid")).toHaveCount(4);
+  await expect(page.locator(".kid").nth(2).getByLabel("Name")).toHaveValue("Bea");
+});
+
+test("the browser's own Print gives labels, not a blank page", async ({ page }) => {
+  await fillPlan(page);
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".label")).toHaveCount(4);
+});

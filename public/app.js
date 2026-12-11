@@ -55,7 +55,8 @@ function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch {
-      /* Private mode or storage off: the plan still works, it just won't survive a reload. */
+      // Private mode or storage off: the plan still works, it just won't survive a reload.
+      $("#privacy").textContent = "This browser isn't saving, so the plan resets when you close the page. Nothing is sent anywhere.";
     }
   }, 250);
 }
@@ -75,14 +76,25 @@ function renderKids() {
     const name = li.querySelector(".k-name");
     name.value = k.name;
     name.placeholder = `Inaanak ${i + 1}`;
+    name.setAttribute("aria-label", `Name of inaanak ${i + 1}`);
     li.querySelector(".k-age").value = k.age;
     li.querySelector(".k-tier").value = k.tier;
     li.querySelector(".k-amt").value = k.fixed ? k.fixed.toLocaleString("en-PH") : "";
-    li.querySelector(".k-del").setAttribute("aria-label", `Remove ${nameOf(k, i)}`);
+    labelRow(li, k, i);
     list.append(li);
   });
   $("#kids-empty").hidden = state.kids.length > 0;
-  $("#add-kid").disabled = state.kids.length >= LIMITS.kids;
+  const full = state.kids.length >= LIMITS.kids;
+  $("#add-kid").disabled = full;
+  $("#kids-max").hidden = !full;
+}
+
+// Each row's controls say whose they are, so a screen reader doesn't hear "Age, Age, Age".
+function labelRow(li, k, i) {
+  const who = nameOf(k, i);
+  li.querySelector(".k-age").setAttribute("aria-label", `Age of ${who}`);
+  li.querySelector(".k-tier").setAttribute("aria-label", `How close you are to ${who}`);
+  li.querySelector(".k-del").setAttribute("aria-label", `Remove ${who}`);
 }
 
 function addKid() {
@@ -99,7 +111,10 @@ function onKidInput(e) {
   const k = state.kids.find((x) => x.id === li.dataset.id);
   if (!k) return;
   const t = e.target;
-  if (t.classList.contains("k-name")) k.name = t.value.slice(0, LIMITS.name);
+  if (t.classList.contains("k-name")) {
+    k.name = t.value.slice(0, LIMITS.name);
+    labelRow(li, k, state.kids.indexOf(k));
+  }
   else if (t.classList.contains("k-age")) k.age = t.value;
   else if (t.classList.contains("k-tier")) k.tier = t.value;
   else if (t.classList.contains("k-amt")) {
@@ -116,16 +131,49 @@ function onKidClick(e) {
   const li = del.closest(".kid");
   const idx = state.kids.findIndex((x) => x.id === li.dataset.id);
   if (idx < 0) return;
-  state.kids.splice(idx, 1);
+  const [gone] = state.kids.splice(idx, 1);
   renderKids();
   update();
   const items = $("#kids").children;
   (items[Math.min(idx, items.length - 1)]?.querySelector(".k-name") ?? $("#add-kid")).focus();
+  offerUndo(gone, idx);
+}
+
+let undoTimer = 0;
+function offerUndo(kid, idx) {
+  const box = $("#undo");
+  clearTimeout(undoTimer);
+  const text = document.createElement("span");
+  text.textContent = `Removed ${kid.name.trim() || "an inaanak"}.`;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "link-btn";
+  btn.textContent = "Undo";
+  btn.addEventListener("click", () => {
+    if (state.kids.length >= LIMITS.kids) return;
+    state.kids.splice(Math.min(idx, state.kids.length), 0, kid);
+    box.replaceChildren();
+    renderKids();
+    update();
+    $("#kids").children[Math.min(idx, state.kids.length - 1)]?.querySelector(".k-name").focus();
+  });
+  box.replaceChildren(text, " ", btn);
+  undoTimer = setTimeout(() => box.replaceChildren(), 8000);
+}
+
+function onKidKey(e) {
+  if (e.key !== "Enter" || !e.target.classList.contains("k-name")) return;
+  e.preventDefault();
+  const li = e.target.closest(".kid");
+  const next = li.nextElementSibling;
+  if (next) next.querySelector(".k-name").focus();
+  else addKid();
 }
 
 // ---------- Everything that follows from the plan
 
-function update() {
+let settleTimer = 0;
+function update({ settle = false } = {}) {
   current = plan(state);
   const p = current;
   document.title = `${roleWord()} Mode: aguinaldo planner`;
@@ -140,18 +188,36 @@ function update() {
     const input = li.querySelector(".k-amt");
     const r = byId.get(li.dataset.id);
     const k = state.kids.find((x) => x.id === li.dataset.id);
-    input.placeholder = r && !k.fixed ? r.amount.toLocaleString("en-PH") : "Auto";
+    const i = state.kids.indexOf(k);
+    const auto = r && !k.fixed ? r.amount.toLocaleString("en-PH") : "";
+    input.placeholder = auto ? `${auto} (auto)` : "Auto";
+    input.setAttribute("aria-label", auto ? `Amount for ${nameOf(k, i)}, auto ₱${auto}` : `Amount for ${nameOf(k, i)}`);
     const bad = p.error === "fixed-step" && p.kidId === li.dataset.id;
     input.setAttribute("aria-invalid", String(bad));
     li.classList.toggle("is-fixed", Boolean(k.fixed));
   }
 
+  // While the budget is being typed, wait for a pause before redrawing the
+  // results, so "short by" doesn't flash on every digit.
+  clearTimeout(settleTimer);
+  if (settle) settleTimer = setTimeout(() => renderResults(current), 450);
+  else renderResults(p);
+  renderToggles();
+  save();
+}
+
+function renderResults(p) {
+  const short = p.error === "over";
+  $("#budget").setAttribute("aria-invalid", String(short));
+  $("#budget-short").hidden = !short;
+  $("#budget-short").textContent = short ? `Short by ${peso(p.short ?? 0)} for this plan.` : "";
   renderMessage(p);
   renderBank(p);
   renderEnvelopes(p);
-  renderToggles();
-  drawCard($("#card"), cardData()).catch(() => {});
-  save();
+  renderPeek(p);
+  const d = cardData();
+  $("#card").setAttribute("aria-label", d.ready ? `Share card: ${d.kids} inaanak, ${d.bills} fresh bills, ${d.envelopes} envelopes` : "Share card, not ready yet");
+  drawCard($("#card"), d).catch(() => {});
 }
 
 function renderMessage(p) {
@@ -184,11 +250,13 @@ function renderBank(p) {
     const stack = document.createElement("span");
     stack.className = "stack";
     stack.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < Math.min(n, 5); i++) {
+    // Stack height grows with the count: 1, 2, 3, then 4 for up to 9 and 5 for 10 or more.
+    const shown = n <= 3 ? n : n < 10 ? 4 : 5;
+    for (let i = 0; i < shown; i++) {
       const bill = document.createElement("span");
       bill.className = `bill b${d}`;
       bill.style.setProperty("--i", i);
-      if (i === Math.min(n, 5) - 1) bill.textContent = d.toLocaleString("en-PH");
+      if (i === shown - 1) bill.textContent = d.toLocaleString("en-PH");
       stack.append(bill);
     }
     const label = document.createElement("span");
@@ -200,7 +268,7 @@ function renderBank(p) {
     li.append(stack, label, sub);
     ul.append(li);
   }
-  const total = Object.entries(p.totals).reduce((s, [d, n]) => s + d * n, 0);
+  const total = totalOf(p);
   $("#bank-total").textContent = `${p.billCount} fresh bills, ${peso(total)} in all. ${p.reserve ? `${peso(p.reserve)} of it is the reserve, in small bills.` : ""}`.trim();
   $("#leftover").textContent = p.leftover
     ? `${peso(p.leftover)} doesn't make a whole bill, so it stays in your wallet.`
@@ -245,7 +313,7 @@ function renderEnvelopes(p) {
     li.className = "env env-reserve";
     const who = document.createElement("span");
     who.className = "env-who";
-    who.textContent = "Reserve, unlabelled";
+    who.textContent = "Reserve, unlabeled";
     const amt = document.createElement("span");
     amt.className = "env-amt";
     amt.textContent = peso(p.reserve);
@@ -276,13 +344,19 @@ function renderToggles() {
 // ---------- Labels, share, clear
 
 function printLabels() {
-  const p = current;
-  const box = $("#labels");
-  box.replaceChildren();
-  if (!p?.ok) {
+  if (!fillLabels()) {
     $("#plan-msg").scrollIntoView({ block: "center" });
     return;
   }
+  window.print();
+}
+
+// Also runs on the browser's own Print, so Ctrl+P gives labels too.
+function fillLabels() {
+  const p = current;
+  const box = $("#labels");
+  box.replaceChildren();
+  if (!p?.ok) return false;
   const from = state.from.trim();
   p.rows.forEach((r, i) => {
     const card = document.createElement("div");
@@ -302,7 +376,7 @@ function printLabels() {
     }
     box.append(card);
   });
-  window.print();
+  return true;
 }
 
 function cardData() {
@@ -363,7 +437,7 @@ async function copyText() {
 }
 
 function clearAll() {
-  if (!confirm("Clear every inaanak and setting on this phone?")) return;
+  if (!confirm("Clear every inaanak and setting saved in this browser?")) return;
   try {
     localStorage.removeItem(KEY);
   } catch {
@@ -371,9 +445,71 @@ function clearAll() {
   }
   state = fresh();
   nextId = 1;
+  $("#undo").replaceChildren();
   syncInputs();
   renderKids();
   update();
+}
+
+// ---------- Teller view, bank list copy, and the bar that points to the list
+
+function bankLines(p) {
+  return [...DENOMS].reverse().filter((d) => p.totals[d]).map((d) => [d, p.totals[d]]);
+}
+
+function showTeller() {
+  const p = current;
+  if (!p?.ok) return;
+  const ul = $("#teller-list");
+  ul.replaceChildren();
+  for (const [d, n] of bankLines(p)) {
+    const li = document.createElement("li");
+    li.className = `teller-row b${d}`;
+    const count = document.createElement("span");
+    count.className = "teller-n";
+    count.textContent = `${n} ×`;
+    const bill = document.createElement("span");
+    bill.className = "teller-d";
+    bill.textContent = peso(d);
+    li.append(count, bill);
+    ul.append(li);
+  }
+  $("#teller-total").textContent = `${p.billCount} fresh bills, ${peso(totalOf(p))} in all`;
+  $("#teller-view").showModal();
+}
+
+async function copyBank() {
+  const p = current;
+  const msg = $("#bank-msg");
+  if (!p?.ok) return;
+  const text = [
+    "Fresh bills for aguinaldo:",
+    ...bankLines(p).map(([d, n]) => `${n} × ${peso(d)}`),
+    `${p.billCount} bills, ${peso(totalOf(p))} in all`,
+  ].join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    msg.textContent = "Bank list copied.";
+  } catch {
+    msg.textContent = "Couldn't copy here. Use Show the teller instead.";
+  }
+}
+
+const totalOf = (p) => Object.entries(p.totals).reduce((s, [d, n]) => s + d * n, 0);
+
+let bankInView = false;
+function renderPeek(p) {
+  const peek = $("#peek");
+  peek.hidden = !p.ok || bankInView;
+  if (p.ok) $("#peek-btn").textContent = `Bank list: ${p.billCount} fresh bills, ${peso(totalOf(p))}`;
+}
+
+function watchBank() {
+  if (!("IntersectionObserver" in window)) return;
+  new IntersectionObserver(([entry]) => {
+    bankInView = entry.isIntersecting || entry.boundingClientRect.top < 0;
+    if (current) renderPeek(current);
+  }).observe($("#h-bank").closest(".part"));
 }
 
 // ---------- Wiring
@@ -389,7 +525,7 @@ function syncInputs() {
 
 $("#budget").addEventListener("input", (e) => {
   state.budget = clampInt(digits(e.target.value) || 0, 0, LIMITS.budget);
-  update();
+  update({ settle: true });
 });
 $("#budget").addEventListener("change", (e) => {
   e.target.value = state.budget ? state.budget.toLocaleString("en-PH") : "";
@@ -425,6 +561,16 @@ for (const r of document.querySelectorAll('input[name="role"]')) {
 $("#kids").addEventListener("input", onKidInput);
 $("#kids").addEventListener("change", onKidInput);
 $("#kids").addEventListener("click", onKidClick);
+$("#kids").addEventListener("keydown", onKidKey);
+$("#teller").addEventListener("click", showTeller);
+$("#teller-done").addEventListener("click", () => $("#teller-view").close());
+$("#copy-bank").addEventListener("click", copyBank);
+$("#peek-btn").addEventListener("click", () => $("#h-bank").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+window.addEventListener("beforeprint", () => {
+  if (!$("#labels").childElementCount) fillLabels();
+});
+window.addEventListener("afterprint", () => $("#labels").replaceChildren());
+watchBank();
 $("#add-kid").addEventListener("click", addKid);
 $("#print").addEventListener("click", printLabels);
 $("#share").addEventListener("click", share);
