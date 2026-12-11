@@ -1,10 +1,9 @@
-import { plan, DENOMS, DEFAULT_BILLS, LIMITS, clampInt, countBills } from "./plan.js";
+import { plan, DENOMS, DEFAULT_BILLS, LIMITS, clampInt, countBills, group, peso } from "./plan.js";
 import { drawCard, shareText } from "./card.js";
 import { envelopeSVG } from "./envelope.js";
 
 const KEY = "ninong-mode:v1";
 const $ = (s) => document.querySelector(s);
-const peso = (n) => "₱" + Math.round(n).toLocaleString("en-PH");
 const digits = (s) => String(s).replace(/[^\d]/g, "");
 
 const fresh = () => ({
@@ -80,7 +79,7 @@ function renderKids() {
     name.setAttribute("aria-label", `Name of inaanak ${i + 1}`);
     li.querySelector(".k-age").value = k.age;
     li.querySelector(".k-tier").value = k.tier;
-    li.querySelector(".k-amt").value = k.fixed ? k.fixed.toLocaleString("en-PH") : "";
+    li.querySelector(".k-amt").value = k.fixed ? group(k.fixed) : "";
     labelRow(li, k, i);
     list.append(li);
   });
@@ -121,7 +120,7 @@ function onKidInput(e) {
   else if (t.classList.contains("k-amt")) {
     const d = digits(t.value);
     k.fixed = d ? clampInt(d, 0, LIMITS.budget) : null;
-    if (e.type === "change" && k.fixed) t.value = k.fixed.toLocaleString("en-PH");
+    if (e.type === "change" && k.fixed) t.value = group(k.fixed);
   }
   update();
 }
@@ -188,7 +187,7 @@ function update({ settle = false } = {}) {
     const r = byId.get(li.dataset.id);
     const k = state.kids.find((x) => x.id === li.dataset.id);
     const i = state.kids.indexOf(k);
-    const auto = r && !k.fixed ? r.amount.toLocaleString("en-PH") : "";
+    const auto = r && !k.fixed ? group(r.amount) : "";
     input.placeholder = auto ? `${auto} (auto)` : "Auto";
     input.setAttribute("aria-label", auto ? `Amount for ${nameOf(k, i)}, auto ₱${auto}` : `Amount for ${nameOf(k, i)}`);
     const bad = p.error === "fixed-step" && p.kidId === li.dataset.id;
@@ -256,7 +255,7 @@ function renderBank(p) {
       const bill = document.createElement("span");
       bill.className = `bill b${d}`;
       bill.style.setProperty("--i", i);
-      if (i === shown - 1) bill.textContent = d.toLocaleString("en-PH");
+      if (i === shown - 1) bill.textContent = group(d);
       stack.append(bill);
     }
     const label = document.createElement("span");
@@ -534,7 +533,7 @@ function watchBank() {
 // ---------- Wiring
 
 function syncInputs() {
-  $("#budget").value = state.budget ? state.budget.toLocaleString("en-PH") : "";
+  $("#budget").value = state.budget ? group(state.budget) : "";
   $("#buffer").value = String(state.bufferPct);
   $("#thick").checked = state.thick;
   $("#from").value = state.from;
@@ -547,7 +546,7 @@ $("#budget").addEventListener("input", (e) => {
   update({ settle: true });
 });
 $("#budget").addEventListener("change", (e) => {
-  e.target.value = state.budget ? state.budget.toLocaleString("en-PH") : "";
+  e.target.value = state.budget ? group(state.budget) : "";
 });
 $("#buffer").addEventListener("input", (e) => {
   state.bufferPct = clampInt(e.target.value, 0, LIMITS.bufferPct);

@@ -17,6 +17,14 @@ export const TIERS = {
   rare: 0.6,
 };
 
+// Pesos with comma groups, the same on every phone: 1234 -> "1,234".
+// Written out instead of toLocaleString, which depends on the browser's locale data.
+export const group = (n) => {
+  const v = Math.round(Number(n) || 0);
+  return (v < 0 ? "-" : "") + String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+};
+export const peso = (n) => "₱" + group(n);
+
 export const LIMITS = { budget: 1_000_000, kids: 60, name: 40, bufferPct: 50 };
 
 export function weightOf(kid) {
