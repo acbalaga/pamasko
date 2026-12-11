@@ -41,3 +41,7 @@ One Worker serving static assets from `public/`. Nothing deploys until you conne
 From then on, every push to `main` deploys. Other branches get preview URLs.
 
 To deploy by hand instead: `npx wrangler login`, then `npm run deploy`.
+
+## Launch gate
+
+Every pull request runs Fred's launch gate on GitHub (Lighthouse, Chromium and WebKit at three phone sizes, printed-envelope measurements). Results and evidence: [GATE.md](GATE.md). Nothing merges to main on a fail.
