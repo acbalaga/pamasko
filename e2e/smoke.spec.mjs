@@ -145,3 +145,12 @@ test("the browser's own Print gives envelopes, not a blank page", async ({ page 
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".sheet")).toHaveCount(5);
 });
+
+test("the page is called Pamasko, whichever role is picked", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("Pamasko: aguinaldo planner");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pamasko");
+  await page.getByText("Ninang", { exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pamasko");
+  await expect(page.locator("body")).not.toContainText(/Ninong Mode|Ninang Mode/);
+});

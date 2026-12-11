@@ -1,4 +1,4 @@
-# Ninong Mode: Spec
+# Pamasko: Spec
 
 Source of truth for the build. Written Dec 11, 2026, from the acbalaga.dev Next Builds research doc, tightened for tone. Target: live on pamasko.acbalaga.dev by Dec 20, 2026.
 
@@ -26,7 +26,7 @@ Cut: "Ho ho ho! Time to be the best ninong ever!"
 5. **Envelopes.** Print one cut-and-fold envelope per page (90 x 190 mm; Philippine bills are all 160 x 66 mm and go in flat, with room to spare even at 90% print scale) with "For Yosef / From Ninong Fred" on the front and cut and fold lines drawn in. Spares print with a blank name line. The amount is off by default.
 6. **Share.** A 1080 by 1350 card with the number of inaanak, fresh bills and envelopes. No names, no amounts.
 
-A Ninong or Ninang toggle changes the title and the envelopes.
+A Ninong or Ninang toggle changes the "From" line on the envelopes. The build itself is called Pamasko.
 
 ## Weights
 

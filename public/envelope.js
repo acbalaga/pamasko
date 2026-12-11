@@ -101,12 +101,11 @@ function rings(group, cx, cy, from, to, step) {
  * @param {string} o.to        name, or "" for a spare envelope with a blank line
  * @param {string} o.from      e.g. "From Ninong Fred"
  * @param {string} [o.amount]  printed only when given
- * @param {string} o.mode      "Ninong Mode" or "Ninang Mode"
  * @param {number} o.year
  * @param {string} o.id        unique per page, for clip paths
  * @param {boolean} [o.head]   print the cut and fold instructions above
  */
-export function envelopeSVG({ to, from, amount, mode, year, id, head = true }) {
+export function envelopeSVG({ to, from, amount, year, id, head = true }) {
   const top = (head ? HEAD : 0) + FLAP; // y of the envelope's top edge
   const x0 = 0;
   const x1 = W; // middle fold
@@ -186,7 +185,7 @@ export function envelopeSVG({ to, from, amount, mode, year, id, head = true }) {
   const back = el("g", { "clip-path": clip("back", el("rect", { x: x1, y: top, width: W, height: H })) });
   rings(back, x2 + 4, yB + 6, 10, 160, 3.2);
   svg.append(back);
-  svg.append(txt(x1 + W / 2, yB - 18, `Planned with ${mode}`, { size: 3.4, fill: MUTED, anchor: "middle" }));
+  svg.append(txt(x1 + W / 2, yB - 18, "Planned with Pamasko", { size: 3.4, fill: MUTED, anchor: "middle" }));
   svg.append(txt(x1 + W / 2, yB - 13, "pamasko.acbalaga.dev", { size: 3.4, fill: MUTED, anchor: "middle" }));
 
   // ---- Flap, drawn upside down so it reads right once folded down.

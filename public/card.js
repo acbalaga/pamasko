@@ -18,7 +18,7 @@ const BILLS = [
 const FONT = '"Atkinson Hyperlegible Next", system-ui, sans-serif';
 
 export function shareText(d) {
-  return `${d.kids} inaanak, ${d.bills} fresh bills, ${d.envelopes} envelopes. Planned with ${d.role} Mode: https://${SITE}`;
+  return `${d.kids} inaanak, ${d.bills} fresh bills, ${d.envelopes} envelopes. Planned with Pamasko: https://${SITE}`;
 }
 
 export async function drawCard(canvas, d) {
@@ -53,7 +53,7 @@ export async function drawCard(canvas, d) {
   ctx.fillStyle = INK;
   ctx.textBaseline = "alphabetic";
   ctx.font = `700 60px ${FONT}`;
-  ctx.fillText(`${d.role} Mode`, 90, 150);
+  ctx.fillText("Pamasko", 90, 150);
 
   if (!d.ready) {
     ctx.fillStyle = MUTED;

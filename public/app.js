@@ -177,8 +177,6 @@ let settleTimer = 0;
 function update({ settle = false } = {}) {
   current = plan(state);
   const p = current;
-  document.title = `${roleWord()} Mode: aguinaldo planner`;
-  $("#role-word").textContent = roleWord();
 
   const reserve = p.ok ? p.reserve : Math.floor((state.budget * state.bufferPct) / 100);
   $("#buffer-out").textContent = `${state.bufferPct}% (${peso(reserve)})`;
@@ -371,7 +369,7 @@ function fillEnvelopes() {
   pages.forEach((pg, i) => {
     const sheet = document.createElement("div");
     sheet.className = "sheet";
-    sheet.append(envelopeSVG({ ...pg, from: fromLine(), mode: `${roleWord()} Mode`, year, id: `env${i}` }));
+    sheet.append(envelopeSVG({ ...pg, from: fromLine(), year, id: `env${i}` }));
     box.append(sheet);
   });
   return true;
@@ -388,7 +386,6 @@ function renderEnvPreview(p) {
       to,
       from: fromLine(),
       amount: state.showAmt && r ? peso(r.amount) : "",
-      mode: `${roleWord()} Mode`,
       year: new Date().getFullYear(),
       id: "envp",
       head: false,

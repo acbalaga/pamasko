@@ -1,4 +1,4 @@
-# CLAUDE.md for Ninong Mode
+# CLAUDE.md for Pamasko
 
 Read `docs/SPEC.md` first. It is the source of truth, including the tone rules. Ask Fred before changing anything it states as a decision.
 

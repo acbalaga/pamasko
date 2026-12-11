@@ -1,4 +1,4 @@
-# Ninong Mode
+# Pamasko
 
 Plan your aguinaldo before the bank runs out of fresh bills.
 
