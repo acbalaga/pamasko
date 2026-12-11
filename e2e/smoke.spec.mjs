@@ -79,15 +79,33 @@ test("a fixed amount that the bills cannot make is flagged", async ({ page }) =>
   await expect(page.locator(".env").first()).toContainText("₱2,000");
 });
 
-test("labels print with names and no amounts by default", async ({ page }, info) => {
+test("envelopes print one per page with names and no amounts by default", async ({ page }, info) => {
   await fillPlan(page);
-  await page.getByLabel("Your name on the labels").fill("Fred");
-  await page.getByRole("button", { name: "Print envelope labels" }).click();
+  await page.getByLabel("Your name on the envelopes").fill("Fred");
+  await expect(page.locator("#env-preview")).toContainText("Yosef");
+  await page.getByRole("button", { name: "Print envelopes" }).click();
   expect(await page.evaluate(() => window.__printed)).toBe(1);
   await page.emulateMedia({ media: "print" });
-  await expect(page.locator(".label")).toHaveCount(4);
-  await expect(page.locator(".label").first()).toHaveText("For YosefFrom Ninong Fred");
-  await page.screenshot({ path: shots("labels", info), fullPage: true });
+  // 4 inaanak plus 1 spare for the reserve.
+  const sheets = page.locator(".sheet");
+  await expect(sheets).toHaveCount(5);
+  await expect(sheets.first()).toContainText("Yosef");
+  await expect(sheets.first()).toContainText("From Ninong Fred");
+  await expect(sheets.first()).not.toContainText(/₱\d/);
+  await expect(sheets.last()).not.toContainText(/Yosef|Yesha|Bea|Paolo/);
+  await page.screenshot({ path: shots("envelopes", info), fullPage: true });
+  for (const format of ["A4", "Letter"]) {
+    const pdf = await page.pdf({ format, path: `test-results/screens/${info.project.name}-envelopes-${format}.pdf` });
+    const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+    expect(pages, `${format} pages`).toBe(5);
+  }
+});
+
+test("the amount shows on the envelope only when switched on", async ({ page }) => {
+  await fillPlan(page);
+  await expect(page.locator("#env-preview")).not.toContainText(/₱\d/);
+  await page.getByLabel("Show the amount on the envelopes").check();
+  await expect(page.locator("#env-preview")).toContainText(/₱\d/);
 });
 
 test("the share card has no names or amounts in its text", async ({ page, context }, info) => {
@@ -121,9 +139,9 @@ test("a removed inaanak can be brought back", async ({ page }) => {
   await expect(page.locator(".kid").nth(2).getByLabel("Name")).toHaveValue("Bea");
 });
 
-test("the browser's own Print gives labels, not a blank page", async ({ page }) => {
+test("the browser's own Print gives envelopes, not a blank page", async ({ page }) => {
   await fillPlan(page);
   await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
   await page.emulateMedia({ media: "print" });
-  await expect(page.locator(".label")).toHaveCount(4);
+  await expect(page.locator(".sheet")).toHaveCount(5);
 });

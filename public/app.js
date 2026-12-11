@@ -1,5 +1,6 @@
 import { plan, DENOMS, DEFAULT_BILLS, LIMITS, clampInt, countBills } from "./plan.js";
 import { drawCard, shareText } from "./card.js";
+import { envelopeSVG } from "./envelope.js";
 
 const KEY = "ninong-mode:v1";
 const $ = (s) => document.querySelector(s);
@@ -214,6 +215,7 @@ function renderResults(p) {
   renderMessage(p);
   renderBank(p);
   renderEnvelopes(p);
+  renderEnvPreview(p);
   renderPeek(p);
   const d = cardData();
   $("#card").setAttribute("aria-label", d.ready ? `Share card: ${d.kids} inaanak, ${d.bills} fresh bills, ${d.envelopes} envelopes` : "Share card, not ready yet");
@@ -343,40 +345,60 @@ function renderToggles() {
 
 // ---------- Labels, share, clear
 
-function printLabels() {
-  if (!fillLabels()) {
+function printEnvelopes() {
+  if (!fillEnvelopes()) {
     $("#plan-msg").scrollIntoView({ block: "center" });
     return;
   }
   window.print();
 }
 
-// Also runs on the browser's own Print, so Ctrl+P gives labels too.
-function fillLabels() {
+const fromLine = () => {
+  const from = state.from.trim();
+  return from ? `From ${roleWord()} ${from}` : `From your ${roleWord()}`;
+};
+
+// One envelope per page: every inaanak, then the spares with a blank line.
+// Also runs on the browser's own Print, so Ctrl+P gives envelopes too.
+function fillEnvelopes() {
   const p = current;
   const box = $("#labels");
   box.replaceChildren();
   if (!p?.ok) return false;
-  const from = state.from.trim();
-  p.rows.forEach((r, i) => {
-    const card = document.createElement("div");
-    card.className = "label";
-    const to = document.createElement("p");
-    to.className = "label-to";
-    to.textContent = `For ${nameOf(state.kids[i], i)}`;
-    const fr = document.createElement("p");
-    fr.className = "label-from";
-    fr.textContent = from ? `From ${roleWord()} ${from}` : `From your ${roleWord()}`;
-    card.append(to, fr);
-    if (state.showAmt) {
-      const a = document.createElement("p");
-      a.className = "label-amt";
-      a.textContent = peso(r.amount);
-      card.append(a);
-    }
-    box.append(card);
+  const year = new Date().getFullYear();
+  const pages = p.rows.map((r, i) => ({ to: nameOf(state.kids[i], i), amount: state.showAmt ? peso(r.amount) : "" }));
+  for (let i = state.kids.length; i < p.envelopes; i++) pages.push({ to: "", amount: "" });
+  pages.forEach((pg, i) => {
+    const sheet = document.createElement("div");
+    sheet.className = "sheet";
+    sheet.append(envelopeSVG({ ...pg, from: fromLine(), mode: `${roleWord()} Mode`, year, id: `env${i}` }));
+    box.append(sheet);
   });
   return true;
+}
+
+// The first envelope, small, so the design is clear before printing.
+function renderEnvPreview(p) {
+  const box = $("#env-preview");
+  const k = state.kids[0];
+  const r = p.ok ? p.rows[0] : null;
+  const to = k ? nameOf(k, 0) : "Inaanak 1";
+  box.replaceChildren(
+    envelopeSVG({
+      to,
+      from: fromLine(),
+      amount: state.showAmt && r ? peso(r.amount) : "",
+      mode: `${roleWord()} Mode`,
+      year: new Date().getFullYear(),
+      id: "envp",
+      head: false,
+    }),
+  );
+  box.setAttribute("aria-label", `Envelope preview for ${to}, flat, before cutting and folding`);
+  const n = p.ok ? p.envelopes : state.kids.length;
+  $("#env-count").textContent = n
+    ? `${n} ${n === 1 ? "page" : "pages"}, one envelope each${p.ok && p.envelopes > state.kids.length ? `, spares included` : ""}. A4 or Letter.`
+    : "";
 }
 
 function cardData() {
@@ -540,10 +562,12 @@ $("#thick").addEventListener("change", (e) => {
 });
 $("#from").addEventListener("input", (e) => {
   state.from = e.target.value.slice(0, LIMITS.name);
+  renderEnvPreview(current);
   save();
 });
 $("#show-amt").addEventListener("change", (e) => {
   state.showAmt = e.target.checked;
+  renderEnvPreview(current);
   save();
 });
 $("#bill-toggles").addEventListener("change", (e) => {
@@ -567,12 +591,12 @@ $("#teller-done").addEventListener("click", () => $("#teller-view").close());
 $("#copy-bank").addEventListener("click", copyBank);
 $("#peek-btn").addEventListener("click", () => $("#h-bank").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
 window.addEventListener("beforeprint", () => {
-  if (!$("#labels").childElementCount) fillLabels();
+  if (!$("#labels").childElementCount) fillEnvelopes();
 });
 window.addEventListener("afterprint", () => $("#labels").replaceChildren());
 watchBank();
 $("#add-kid").addEventListener("click", addKid);
-$("#print").addEventListener("click", printLabels);
+$("#print").addEventListener("click", printEnvelopes);
 $("#share").addEventListener("click", share);
 $("#copy").addEventListener("click", copyText);
 $("#clear").addEventListener("click", clearAll);

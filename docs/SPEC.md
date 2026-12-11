@@ -4,7 +4,7 @@ Source of truth for the build. Written Dec 11, 2026, from the acbalaga.dev Next 
 
 ## What it is
 
-An aguinaldo planner for ninongs and ninangs. You enter a budget and your inaanak. It splits the budget by age and how close you are, rounds every envelope to amounts you can actually hand over, and tells you exactly which fresh bills to ask the bank for. Then it prints envelope labels and makes a share card that shows counts only.
+An aguinaldo planner for ninongs and ninangs. You enter a budget and your inaanak. It splits the budget by age and how close you are, rounds every envelope to amounts you can actually hand over, and tells you exactly which fresh bills to ask the bank for. Then it prints cut-and-fold envelopes and makes a share card that shows counts only.
 
 One screen, mobile first, no accounts, no server. Everything stays on the phone.
 
@@ -23,10 +23,10 @@ Cut: "Ho ho ho! Time to be the best ninong ever!"
 2. **Inaanak.** Add each one: a name (stays on the device), an age group and how close you are. Any amount can be fixed by hand; fixed amounts are taken out first and the rest is split.
 3. **The split.** Every envelope gets at least the smallest bill. The rest is split by weight and rounded to the smallest bill size you chose. Leftover pesos that cannot make a bill stay with you.
 4. **Bank list.** How many of each bill to ask for, including the reserve, with the total and the bill count. Bills you do not want (₱20 and ₱200 are off by default) can be switched off.
-5. **Envelopes.** Print labels ("For Yosef / From Ninong Fred"). The amount is off the label by default.
+5. **Envelopes.** Print one cut-and-fold envelope per page (90 x 180 mm, takes bills flat) with "For Yosef / From Ninong Fred" on the front and cut and fold lines drawn in. Spares print with a blank name line. The amount is off by default.
 6. **Share.** A 1080 by 1350 card with the number of inaanak, fresh bills and envelopes. No names, no amounts.
 
-A Ninong or Ninang toggle changes the title and labels.
+A Ninong or Ninang toggle changes the title and the envelopes.
 
 ## Weights
 

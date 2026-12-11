@@ -484,30 +484,34 @@ body:has(.peek:not([hidden])) .slip { padding-bottom: 6rem; }
 .foot p { margin: 0.375rem 0; }
 .foot a { color: var(--ink); text-underline-offset: 3px; }
 
-/* ---------- Labels: print only */
+/* ---------- Envelopes: preview on screen, one page each in print */
+
+.env-preview {
+  margin: 1rem 0 0.25rem;
+  max-width: 24rem;
+}
+.env-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 
 .labels { display: none; }
 
 @media print {
-  @page { margin: 12mm; }
+  /* The page is 194 x 250 mm, which fits A4 and Letter inside these margins. */
+  @page { margin: 6mm; }
   body { background: #fff; }
   body:has(.labels:not(:empty)) .slip, .peek, .teller { display: none; }
   .labels:empty { display: none; }
-  .labels {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6mm;
+  .labels { display: block; }
+  .sheet {
+    break-after: page;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
-  .label {
-    break-inside: avoid;
-    min-height: 40mm;
-    padding: 6mm;
-    border: 1px dashed #777;
-    color: #000;
-  }
-  .label-to { margin: 0; font-size: 18pt; font-weight: 700; }
-  .label-from { margin: 3mm 0 0; font-size: 12pt; }
-  .label-amt { margin: 3mm 0 0; font-size: 12pt; font-weight: 700; }
+  .sheet:last-child { break-after: auto; }
+  .sheet svg { display: block; margin: 0 auto; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

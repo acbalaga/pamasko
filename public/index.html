@@ -84,12 +84,15 @@
     <h2 id="h-env"><span class="part-no">4</span> Envelopes</h2>
     <ul id="envelopes" class="envelopes"></ul>
     <label class="field">
-      <span class="field-label">Your name on the labels</span>
+      <span class="field-label">Your name on the envelopes</span>
       <input id="from" autocomplete="nickname" maxlength="40" placeholder="Your name">
     </label>
-    <label class="check"><input type="checkbox" id="show-amt"> Show the amount on the labels</label>
+    <label class="check"><input type="checkbox" id="show-amt"> Show the amount on the envelopes</label>
     <p class="hint">Off by default, so nobody compares envelopes at the reunion.</p>
-    <button type="button" id="print" class="btn">Print envelope labels</button>
+    <div id="env-preview" class="env-preview" role="img" aria-label="Envelope preview"></div>
+    <p class="hint">Cut on the solid line, fold on the dashed ones. Fits bills flat. Spares print with a blank line for a name.</p>
+    <p id="env-count" class="hint"></p>
+    <button type="button" id="print" class="btn">Print envelopes</button>
   </section>
 
   <section class="part" aria-labelledby="h-share">

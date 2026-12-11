@@ -2,7 +2,7 @@
 
 Plan your aguinaldo before the bank runs out of fresh bills.
 
-A small planner for ninongs and ninangs. Put in your budget and your inaanak, and it gives you the bank list (how many of each fresh bill to ask for), what goes in each envelope, printable envelope labels and a share card that shows counts only.
+A small planner for ninongs and ninangs. Put in your budget and your inaanak, and it gives you the bank list (how many of each fresh bill to ask for), what goes in each envelope, printable cut-and-fold envelopes and a share card that shows counts only.
 
 - **Live:** https://pamasko.acbalaga.dev (not deployed yet)
 - **Spec:** [docs/SPEC.md](docs/SPEC.md)
