@@ -1,0 +1,414 @@
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/atkinson-hyperlegible-next-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --paper: #eef3ea;
+  --field: #fbfcf8;
+  --ink: #1e2a44;
+  --muted: #56627a;
+  --rule: #b9c8b5;
+  --focus: #2f6dad;
+  --warn: #a3332e;
+  --b20: #e2832f;
+  --b50: #c63f3a;
+  --b100: #7d5ba6;
+  --b200: #3f8f5b;
+  --b500: #e0b12e;
+  --b1000: #2f6dad;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  /* Faint security-print rosettes, like a bank slip. */
+  background:
+    repeating-radial-gradient(circle at 110% -10%, transparent 0 14px, rgba(30, 42, 68, 0.035) 14px 15px),
+    var(--paper);
+  background-attachment: fixed;
+}
+
+.slip {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.125rem 3rem;
+}
+
+/* ---------- Masthead */
+
+.masthead { padding: 1.5rem 0 0.5rem; }
+
+.title {
+  margin: 0;
+  font-size: clamp(2.75rem, 13vw, 4.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  margin: 0.875rem 0 1.25rem;
+  max-width: 30rem;
+  font-size: 1.125rem;
+}
+
+.role {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.role label {
+  position: relative;
+  padding: 0.5rem 1.125rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+.role label + label { border-left: 1.5px solid var(--ink); }
+.role input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.role label:has(input:checked) { background: var(--ink); color: var(--paper); }
+.role label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: -5px; }
+
+/* ---------- Parts of the slip */
+
+.part {
+  margin-top: 2.25rem;
+  padding-top: 1rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.part h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 0.875rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.part-no {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.field { display: block; margin: 0.875rem 0 0; }
+.field-label { display: block; margin-bottom: 0.375rem; font-weight: 700; }
+.field-label output { font-weight: 400; }
+
+.hint {
+  margin: 0.375rem 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+input:not([type]),
+input[inputmode],
+select {
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+}
+select {
+  appearance: none;
+  padding-right: 2rem;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%) right 1rem center / 6px 6px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--ink) 50%) right calc(1rem - 6px) center / 6px 6px no-repeat,
+    var(--field);
+  background-size: 6px 6px, 6px 6px, auto;
+  background-position: right 0.95rem center, right calc(0.95rem + 5px) center, 0 0;
+}
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+input[aria-invalid="true"] { border-color: var(--warn); }
+
+.peso-input {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
+  background: var(--field);
+}
+.peso-input > span { padding-left: 0.75rem; color: var(--muted); }
+.peso-input input { border: 0; background: transparent; padding-left: 0.375rem; }
+.peso-input:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.peso-input input:focus-visible { outline: none; }
+.peso-input:has(input[aria-invalid="true"]) { border-color: var(--warn); }
+.money .peso-input { font-size: 1.5rem; font-weight: 700; }
+
+input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0.25rem 0 0; min-height: 2rem; }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 1rem;
+  font-weight: 700;
+}
+.check input { width: 1.25rem; height: 1.25rem; accent-color: var(--ink); margin: 0; }
+
+/* ---------- Buttons */
+
+.btn {
+  min-height: 2.875rem;
+  margin-top: 1rem;
+  padding: 0.5rem 1.125rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: 700 1rem/1.2 inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.btn:hover { background: rgba(30, 42, 68, 0.06); }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn.primary:hover { background: #2c3b5c; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.row .btn { margin-top: 0.75rem; }
+
+.link-btn {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--warn);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---------- Inaanak */
+
+.kids { list-style: none; margin: 0.875rem 0 0; padding: 0; }
+
+.kid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2.875rem;
+  grid-template-areas:
+    "name name del"
+    "age tier tier"
+    "amt amt amt";
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed var(--rule);
+}
+.k-name { grid-area: name; font-weight: 700; }
+.k-age { grid-area: age; }
+.k-tier { grid-area: tier; }
+.k-amt-wrap { grid-area: amt; }
+.k-del {
+  grid-area: del;
+  min-height: 2.875rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: 700 1.375rem/1 inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.k-del:hover { color: var(--warn); border-color: var(--warn); }
+.kid:not(.is-fixed) .k-amt::placeholder { color: var(--ink); opacity: 0.6; }
+.kid.is-fixed .k-amt-wrap { border-color: var(--ink); }
+
+@media (min-width: 34rem) {
+  .kid {
+    grid-template-columns: 1.4fr 1fr 1fr 2.875rem;
+    grid-template-areas:
+      "name name amt del"
+      "age tier tier tier";
+  }
+  .kid .k-amt-wrap { grid-area: amt; }
+}
+
+.empty { color: var(--muted); margin: 0.875rem 0 0; }
+.empty[hidden] { display: none; }
+
+/* ---------- Bank list: the one loud thing */
+
+.msg { margin: 0; font-weight: 700; }
+.msg[hidden] { display: none; }
+
+.bank-head { margin: 0 0 0.5rem; font-weight: 700; }
+
+.stacks { list-style: none; margin: 0; padding: 0; }
+
+.stack-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr auto;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.stack-label { font-size: 1.25rem; font-weight: 700; }
+.stack-sub { color: var(--muted); }
+
+.stack {
+  position: relative;
+  display: block;
+  height: 3.25rem;
+}
+
+.bill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 5.25rem;
+  height: 2.375rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 3px;
+  background: var(--c);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.3), 0 1px 0 rgba(30, 42, 68, 0.25);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: right;
+  transform: translate(calc(var(--i) * 3px), calc(var(--i) * -3px)) rotate(calc(var(--i) * -1.2deg));
+}
+.b20 { --c: var(--b20); }
+.b50 { --c: var(--b50); }
+.b100 { --c: var(--b100); }
+.b200 { --c: var(--b200); }
+.b500 { --c: var(--b500); }
+.b1000 { --c: var(--b1000); }
+.bill.b500 { color: var(--ink); }
+
+.bank-total { margin: 0.875rem 0 0; font-size: 1.125rem; font-weight: 700; }
+
+.settings { margin-top: 1.25rem; }
+.settings summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+.bill-toggles { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.bill-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem 0.375rem 0.625rem;
+  border: 1.5px solid var(--rule);
+  border-left: 8px solid var(--c);
+  border-radius: 6px;
+  background: var(--field);
+  font-weight: 700;
+  cursor: pointer;
+}
+.bill-toggle input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--ink); }
+.bill-toggle:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- Envelopes */
+
+.envelopes { list-style: none; margin: 0; padding: 0; }
+.env {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.125rem 0.75rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px dashed var(--rule);
+}
+.env-who { font-weight: 700; overflow-wrap: anywhere; }
+.env-amt { font-weight: 700; }
+.env-bills { grid-column: 1 / -1; color: var(--muted); font-size: 0.9375rem; }
+.env-reserve .env-who { color: var(--muted); }
+
+/* ---------- Share */
+
+.card-preview {
+  display: block;
+  width: min(100%, 18rem);
+  height: auto;
+  margin-top: 0.875rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
+}
+
+/* ---------- Footer */
+
+.foot {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1.5px solid var(--ink);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.foot p { margin: 0.375rem 0; }
+.foot a { color: var(--ink); text-underline-offset: 3px; }
+
+/* ---------- Labels: print only */
+
+.labels { display: none; }
+
+@media print {
+  @page { margin: 12mm; }
+  body { background: #fff; }
+  .slip { display: none; }
+  .labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+  }
+  .label {
+    break-inside: avoid;
+    min-height: 40mm;
+    padding: 6mm;
+    border: 1px dashed #777;
+    color: #000;
+  }
+  .label-to { margin: 0; font-size: 18pt; font-weight: 700; }
+  .label-from { margin: 3mm 0 0; font-size: 12pt; }
+  .label-amt { margin: 3mm 0 0; font-size: 12pt; font-weight: 700; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bill { transition: transform 160ms ease-out; }
+}

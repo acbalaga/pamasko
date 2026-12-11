@@ -1,0 +1,19 @@
+{
+  "name": "pamasko",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "budget": "node scripts/budget.mjs",
+    "e2e": "playwright test -c playwright.config.mjs",
+    "serve": "node scripts/serve.mjs",
+    "deploy": "npm test && npm run budget && wrangler deploy"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "wrangler": "4.171.0"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pamasko",
+  "compatibility_date": "2026-12-01",
+  // Static assets only. There is no Worker script and no API: everything runs on the phone.
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+  // The production domain. It attaches on the first deploy, once the repo is connected in Cloudflare.
+  "routes": [{ "pattern": "pamasko.acbalaga.dev", "custom_domain": true }],
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": { "enabled": false }
+}
