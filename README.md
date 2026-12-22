@@ -2,50 +2,82 @@
 
 Plan your aguinaldo before the bank runs out of fresh bills.
 
-A small planner for ninongs and ninangs. Put in your budget and your inaanak, and it gives you the bank list (how many of each fresh bill to ask for), what goes in each envelope, printable cut-and-fold envelopes and a share card that shows counts only.
+**Use it: [pamasko.acbalaga.dev](https://pamasko.acbalaga.dev)**
 
-- **Live:** https://pamasko.acbalaga.dev (not deployed yet)
-- **Spec:** [docs/SPEC.md](docs/SPEC.md)
-- **For Claude Code:** [CLAUDE.md](CLAUDE.md)
+Every December, ninongs and ninangs in the Philippines hand out aguinaldo: cash gifts for their inaanak (godchildren), in fresh bills if the bank still has any. Pamasko takes your budget and your list of inaanak, and works out how much goes in each envelope and exactly which bills to ask the teller for.
 
-Built by Fred with Claude. Part of [acbalaga.dev](https://acbalaga.dev).
+<img src="docs/images/bank-list.png" width="390" alt="The bank list for a 15,000 peso budget and four inaanak: 12 thousand-peso bills, 1 five hundred, 24 one hundreds and 2 fifties, 39 fresh bills in all.">
 
-Everything runs in the browser. No accounts, no server code, no cookies. The plan is kept in this browser's localStorage and nowhere else, and the share card never shows names or amounts.
+## What it does
 
-## Develop
+- **Splits the budget** by age and how close you are. Any amount can be fixed by hand.
+- **Holds a reserve** for surprise inaanak, 10% unless you change it.
+- **Writes the bank list**: how many of each bill, with a large-type view to show the teller.
+- **Prints cut-and-fold envelopes**, one per page on A4 or Letter. Bills go in flat.
+- **Makes a share card** with counts only. No names, no amounts.
 
-Node 22.12 or later. Plain HTML, CSS and ES modules in `public/`, no build step.
+The weights, bill rules and limits are in [docs/SPEC.md](docs/SPEC.md).
 
-```
+## Privacy
+
+Everything runs in your browser. There are no accounts, no cookies and no server code. Names and amounts are saved in that browser's localStorage and are not sent anywhere. **Clear everything** removes them. On a shared phone or computer, anyone using the same browser can see the plan until you do.
+
+The [Content Security Policy](public/_headers) limits the page to its own origin.
+
+## Run it locally
+
+You need Node 22.12 or later. The app is plain HTML, CSS and ES modules in `public/`, with no build step and no runtime dependencies.
+
+```bash
 npm ci
-npm test          # allocation and bill logic, including a 2,000-run property test
-npm run budget    # page weight without fonts must stay under 150 KB
-npm run serve     # http://127.0.0.1:8788 with the real security headers
-npx playwright install chromium
-npm run e2e       # phone and desktop smoke tests, screenshots in test-results/screens
+npm run serve
 ```
 
-GitHub Actions runs all of it on every push and keeps the screenshots as a build artifact.
+Then open http://127.0.0.1:8788.
 
-## Connect to Cloudflare and deploy
+## Test
 
-One Worker serving static assets from `public/`. Nothing deploys until you connect the repo.
+| Command | Checks |
+| --- | --- |
+| `npm test` | The split and bill logic, including a 2,000-run property test |
+| `npm run budget` | Page weight without fonts stays under 150 KB |
+| `npm run e2e` | The page in Chromium at phone and desktop width |
+| `npm run gate` | The full launch gate: Chromium and WebKit at three phone sizes, printed envelopes measured to the millimetre |
 
-1. In the Cloudflare dashboard, open **Workers & Pages**, then **Create**, then **Import a repository**.
-2. Pick GitHub and this repo. If it isn't listed, give the Cloudflare GitHub app access to it (it's private).
-3. Keep the project name `pamasko` (it must match `name` in `wrangler.jsonc`).
-4. Build command: leave empty. Deploy command: `npm run deploy` (runs the tests and the size check, then `wrangler deploy`). Production branch: `main`.
-5. Save and deploy. The first deploy attaches **pamasko.acbalaga.dev** as a custom domain from the `routes` entry in `wrangler.jsonc`, which works because the acbalaga.dev zone is on the same Cloudflare account. No DNS records to add by hand.
-6. Optional: turn on cookieless Web Analytics for the Worker. The CSP allows nothing from other origins, so use the dashboard's automatic setup, not a pasted script tag.
+The browser tests need `npx playwright install chromium webkit` once. The gate also needs `pdftoppm` (from poppler). Lighthouse runs only on GitHub, so a local gate run marks that line as failed.
 
-From then on, every push to `main` deploys. Other branches get preview URLs.
+GitHub Actions runs the tests and the gate on every pull request, plus three Lighthouse runs. The launch results are in [GATE.md](GATE.md).
 
-To deploy by hand instead: `npx wrangler login`, then `npm run deploy`.
+## Where things are
 
-## Home-screen icon
+| Path | What it holds |
+| --- | --- |
+| `public/plan.js` | Weights, split and fewest-bills logic. No DOM |
+| `public/app.js` | The page and localStorage |
+| `public/envelope.js` | The printable envelope, drawn as SVG in millimetres |
+| `public/card.js` | The share card and share text |
+| `public/_headers` | Security headers |
+| `scripts/` | Local server, size check, gate measurements, icon drawing |
+| `test/`, `e2e/` | Unit and browser tests |
 
-The icon is an open aguinaldo envelope with fresh bills and a gold parol seal, drawn by `scripts/make-icons.py` (needs Pillow). Run `python3 scripts/make-icons.py` to redraw the PNGs in `public/icons/`; `public/manifest.webmanifest` and the head of `index.html` point at them.
+## Deploy your own
 
-## Launch gate
+Pamasko is one Cloudflare Worker serving `public/` as static assets. In `wrangler.jsonc`, change `name`, and change the `routes` pattern to a domain on your Cloudflare account (or remove `routes` to use the workers.dev address). Then:
 
-Every pull request runs Fred's launch gate on GitHub (Lighthouse, Chromium and WebKit at three phone sizes, printed-envelope measurements). Results and evidence: [GATE.md](GATE.md). Nothing merges to main on a fail.
+```bash
+npx wrangler login
+```
+
+```bash
+npm run deploy
+```
+
+`npm run deploy` runs the unit tests and the size check first. The live site deploys from `main` through Cloudflare Workers Builds.
+
+The site address also appears in `public/card.js` and `public/envelope.js`, so change it there too.
+
+## License
+
+The font, Atkinson Hyperlegible Next, is under the [SIL Open Font License 1.1](public/fonts/LICENSE-Atkinson-Hyperlegible-Next.txt). No open-source license has been chosen for the code.
+
+Built by Fred with Claude. More at [acbalaga.dev](https://acbalaga.dev).
