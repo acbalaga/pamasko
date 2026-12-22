@@ -44,7 +44,7 @@ Then open http://127.0.0.1:8788.
 | `npm run e2e` | The page in Chromium at phone and desktop width |
 | `npm run gate` | The full launch gate: Chromium and WebKit at three phone sizes, printed envelopes measured to the millimetre |
 
-The browser tests need `npx playwright install chromium webkit` once. The gate also needs `pdftoppm` (from poppler).
+The browser tests need `npx playwright install chromium webkit` once. The gate also needs `pdftoppm` (from poppler). Lighthouse runs only on GitHub, so a local gate run marks that line as failed.
 
 GitHub Actions runs the tests and the gate on every pull request, plus three Lighthouse runs. The launch results are in [GATE.md](GATE.md).
 
