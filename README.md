@@ -78,6 +78,6 @@ The site address also appears in `public/card.js` and `public/envelope.js`, so c
 
 ## License
 
-The font, Atkinson Hyperlegible Next, is under the [SIL Open Font License 1.1](public/fonts/LICENSE-Atkinson-Hyperlegible-Next.txt). No open-source license has been chosen for the code.
+The code is under the [MIT License](LICENSE). The font, Atkinson Hyperlegible Next, is under the [SIL Open Font License 1.1](public/fonts/LICENSE-Atkinson-Hyperlegible-Next.txt).
 
 Built by Fred with Claude. More at [acbalaga.dev](https://acbalaga.dev).
